@@ -1,0 +1,26 @@
+{
+  "summary": "Health monitoring extensions",
+  "entities": [
+    {
+      "key": "healthcheck",
+      "label": "Health Check",
+      "fields": [
+        {"key": "service", "type": "enum", "required": true, "example": "api"},
+        {"key": "status", "type": "text", "example": "healthy"},
+        {"key": "check_type", "type": "enum", "example": "http"},
+        {"key": "owner", "type": "text", "example": "Operations"},
+        {"key": "checked_at", "type": "timestamp", "example": "2026-01-15T09:30:00Z"},
+        {"key": "service_id", "type": "reference", "reference": ""}
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "key": "healthcheck_read",
+      "source_operation_id": "getHealth",
+      "behavior": "retrieve",
+      "entity": "healthcheck",
+      "purpose": "Review a health check"
+    }
+  ]
+}

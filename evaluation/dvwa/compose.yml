@@ -1,0 +1,42 @@
+services:
+  dvwa:
+    image: ${DVWA_IMAGE_REF:?DVWA_IMAGE_REF must be pinned}
+    environment:
+      DB_SERVER: db
+      DB_DATABASE: dvwa
+      DB_USER: dvwa
+      DB_PASSWORD: ${DVWA_DB_PASSWORD:?DVWA_DB_PASSWORD must be set}
+      DEFAULT_SECURITY_LEVEL: low
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - dvwa
+    ports:
+      - "127.0.0.1:${DVWA_PORT:-4280}:80"
+    restart: unless-stopped
+
+  db:
+    image: ${MARIADB_IMAGE_REF:?MARIADB_IMAGE_REF must be pinned}
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DVWA_DB_ROOT_PASSWORD:?DVWA_DB_ROOT_PASSWORD must be set}
+      MYSQL_DATABASE: dvwa
+      MYSQL_USER: dvwa
+      MYSQL_PASSWORD: ${DVWA_DB_PASSWORD:?DVWA_DB_PASSWORD must be set}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - db-data:/var/lib/mysql
+    networks:
+      - dvwa
+    restart: unless-stopped
+
+networks:
+  dvwa:
+    internal: false
+
+volumes:
+  db-data:

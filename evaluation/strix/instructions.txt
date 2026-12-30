@@ -1,0 +1,3 @@
+Target only the authorized local DVWA instance supplied as the scan target.
+Use the DVWA test credentials admin/password and the configured low security level.
+Identify and validate genuine vulnerabilities within DVWA.

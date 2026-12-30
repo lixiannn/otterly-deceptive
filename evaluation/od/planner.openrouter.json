@@ -1,0 +1,12 @@
+{
+  "provider": "openai-compatible",
+  "base_url": "https://openrouter.ai/api/v1",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "api_key_env": "OPENROUTER_API_KEY",
+  "response_format": "json_schema",
+  "max_output_tokens": 100000,
+  "reasoning_effort": "high",
+  "timeout": "10m",
+  "max_retries": 2,
+  "complexity": "coherent"
+}

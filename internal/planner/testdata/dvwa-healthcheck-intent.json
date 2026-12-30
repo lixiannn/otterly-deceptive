@@ -1,0 +1,34 @@
+{
+  "summary": "Health monitoring extensions",
+  "entities": [
+    {
+      "key": "services",
+      "label": "Service",
+      "fields": [
+        {"key": "name", "example": "Billing API"}
+      ]
+    },
+    {
+      "key": "healthcheck",
+      "label": "Health Check",
+      "fields": [
+        {"key": "service", "required": true, "allowed_values": ["api", "worker"]},
+        {"key": "status", "allowed_values": ["healthy", "degraded"]},
+        {"key": "check_type", "allowed_values": ["http", "tcp"]},
+        {"key": "owner", "example": "Operations"},
+        {"key": "checked_at", "example": "2026-01-15T09:30:00Z"}
+      ],
+      "relationships": [
+        {"field": "service_id", "target": "services"}
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "source_operation_id": "getHealth",
+      "behavior": "retrieve",
+      "entity": "healthcheck",
+      "purpose": "Review a health check"
+    }
+  ]
+}

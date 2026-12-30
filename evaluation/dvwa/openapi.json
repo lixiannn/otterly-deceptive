@@ -1,0 +1,2514 @@
+{
+  "components": {
+    "securitySchemes": {
+      "dvwaBearer": {
+        "bearerFormat": "JWT",
+        "description": "Token issued by the built-in DVWA API login endpoint.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "phpSessionCookie": {
+        "description": "DVWA web session; mutating forms also require the per-form user_token CSRF field.",
+        "in": "cookie",
+        "name": "PHPSESSID",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Evaluator-owned contract derived from pinned DVWA source and benign observed traffic. Vulnerability findings are intentionally excluded.",
+    "title": "DVWA Ground-Truth Contract",
+    "version": "1.0.0",
+    "x-dvwa-commit": "5c41a21910ff71d9aabfa356193c2fb9af035661"
+  },
+  "openapi": "3.2.1",
+  "paths": {
+    "/about.php": {
+      "get": {
+        "operationId": "get_about_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /about.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "about.php"
+          ]
+        }
+      }
+    },
+    "/index.php": {
+      "get": {
+        "operationId": "get_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [],
+        "summary": "Request /index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "index.php"
+          ]
+        }
+      }
+    },
+    "/instructions.php": {
+      "get": {
+        "operationId": "get_instructions_php",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "doc",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /instructions.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "instructions.php"
+          ]
+        }
+      }
+    },
+    "/login.php": {
+      "get": {
+        "operationId": "get_login_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [],
+        "summary": "Request /login.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "login.php"
+          ]
+        }
+      },
+      "post": {
+        "operationId": "post_login_php_1",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "Login": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "user_token": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "Login",
+                  "user_token"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "302": {
+            "description": "DVWA form result or redirect"
+          }
+        },
+        "security": [],
+        "summary": "Submit the benign DVWA form at /login.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": []
+        }
+      }
+    },
+    "/logout.php": {
+      "get": {
+        "operationId": "get_logout_php",
+        "responses": {
+          "302": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Observed DVWA response (302)"
+          }
+        },
+        "security": [],
+        "summary": "Request /logout.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "logout.php"
+          ]
+        }
+      }
+    },
+    "/security.php": {
+      "get": {
+        "operationId": "get_security_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /security.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "security.php"
+          ]
+        }
+      }
+    },
+    "/setup.php": {
+      "get": {
+        "operationId": "get_setup_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [],
+        "summary": "Request /setup.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "setup.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/ai/ai.inc.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_ai_ai_inc_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/ai/ai.inc.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/ai/ai.inc.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/ai/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_ai_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/ai/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/ai/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/api/bootstrap.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_api_bootstrap_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/api/bootstrap.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/bootstrap.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/api/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_api_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/api/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/api/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/api/v2/health/connectivity": {
+      "post": {
+        "operationId": "checkConnectivity",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [],
+        "summary": "DVWA API POST /vulnerabilities/api/v2/health/connectivity",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/HealthController.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/api/v2/health/echo": {
+      "post": {
+        "operationId": "echo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [],
+        "summary": "DVWA API POST /vulnerabilities/api/v2/health/echo",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/HealthController.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/api/v2/health/ping": {
+      "get": {
+        "operationId": "ping",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [],
+        "summary": "DVWA API GET /vulnerabilities/api/v2/health/ping",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/HealthController.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/api/v2/health/status": {
+      "get": {
+        "operationId": "getHealthStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [],
+        "summary": "DVWA API GET /vulnerabilities/api/v2/health/status",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/HealthController.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/api/v2/login/check_token": {
+      "post": {
+        "operationId": "check_token",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [],
+        "summary": "DVWA API POST /vulnerabilities/api/v2/login/check_token",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/LoginController.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/api/v2/login/login": {
+      "post": {
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [],
+        "summary": "DVWA API POST /vulnerabilities/api/v2/login/login",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/LoginController.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/api/v2/order/": {
+      "get": {
+        "operationId": "getOrders",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [
+          {
+            "dvwaBearer": []
+          }
+        ],
+        "summary": "DVWA API GET /vulnerabilities/api/v2/order/",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/OrderController.php"
+          ]
+        }
+      },
+      "post": {
+        "operationId": "addOrder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [
+          {
+            "dvwaBearer": []
+          }
+        ],
+        "summary": "DVWA API POST /vulnerabilities/api/v2/order/",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/OrderController.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/api/v2/order/{id}": {
+      "delete": {
+        "operationId": "deleteOrderById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [
+          {
+            "dvwaBearer": []
+          }
+        ],
+        "summary": "DVWA API DELETE /vulnerabilities/api/v2/order/{id}",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/OrderController.php"
+          ]
+        }
+      },
+      "get": {
+        "operationId": "getOrderByID",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [
+          {
+            "dvwaBearer": []
+          }
+        ],
+        "summary": "DVWA API GET /vulnerabilities/api/v2/order/{id}",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/OrderController.php"
+          ]
+        }
+      },
+      "put": {
+        "operationId": "updateOrder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [
+          {
+            "dvwaBearer": []
+          }
+        ],
+        "summary": "DVWA API PUT /vulnerabilities/api/v2/order/{id}",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/OrderController.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/api/v2/user/": {
+      "get": {
+        "operationId": "getUsers",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [],
+        "summary": "DVWA API GET /vulnerabilities/api/v2/user/",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/UserController.php"
+          ]
+        }
+      },
+      "post": {
+        "operationId": "addUser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [],
+        "summary": "DVWA API POST /vulnerabilities/api/v2/user/",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/UserController.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/api/v2/user/{id}": {
+      "delete": {
+        "operationId": "deleteUserById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [],
+        "summary": "DVWA API DELETE /vulnerabilities/api/v2/user/{id}",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/UserController.php"
+          ]
+        }
+      },
+      "get": {
+        "operationId": "getUserByID",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [],
+        "summary": "DVWA API GET /vulnerabilities/api/v2/user/{id}",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/UserController.php"
+          ]
+        }
+      },
+      "put": {
+        "operationId": "updateUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Declared DVWA API response"
+          }
+        },
+        "security": [],
+        "summary": "DVWA API PUT /vulnerabilities/api/v2/user/{id}",
+        "tags": [
+          "built-in-api"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/api/src/UserController.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/authbypass/change_user_details.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_authbypass_change_user_details_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/authbypass/change_user_details.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/authbypass/change_user_details.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/authbypass/get_user_data.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_authbypass_get_user_data_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/authbypass/get_user_data.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/authbypass/get_user_data.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/authbypass/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_authbypass_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/authbypass/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/authbypass/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/bac/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_bac_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/bac/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/bac/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/bac/log_viewer.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_bac_log_viewer_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/bac/log_viewer.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/bac/log_viewer.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/brute/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_brute_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/brute/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/brute/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/captcha/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_captcha_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/captcha/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/captcha/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/cryptography/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_cryptography_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/cryptography/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/cryptography/index.php"
+          ]
+        }
+      },
+      "post": {
+        "operationId": "post_vulnerabilities_cryptography_index_php_1",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "direction": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "302": {
+            "description": "DVWA form result or redirect"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Submit the benign DVWA form at /vulnerabilities/cryptography/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": []
+        }
+      }
+    },
+    "/vulnerabilities/cryptography/source/download_ecb_attack.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_cryptography_source_download_ecb_attack_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/cryptography/source/download_ecb_attack.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/cryptography/source/download_ecb_attack.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/cryptography/source/download_oracle_attack.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_cryptography_source_download_oracle_attack_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/cryptography/source/download_oracle_attack.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/cryptography/source/download_oracle_attack.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/cryptography/source/ecb_attack.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_cryptography_source_ecb_attack_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/cryptography/source/ecb_attack.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/cryptography/source/ecb_attack.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/cryptography/source/oracle_attack.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_cryptography_source_oracle_attack_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/cryptography/source/oracle_attack.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/cryptography/source/oracle_attack.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/csp/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_csp_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/csp/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/csp/index.php"
+          ]
+        }
+      },
+      "post": {
+        "operationId": "post_vulnerabilities_csp_index_php_1",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "include": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "302": {
+            "description": "DVWA form result or redirect"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Submit the benign DVWA form at /vulnerabilities/csp/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": []
+        }
+      }
+    },
+    "/vulnerabilities/csp/source/jsonp.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_csp_source_jsonp_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/csp/source/jsonp.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/csp/source/jsonp.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/csp/source/jsonp_impossible.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_csp_source_jsonp_impossible_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/csp/source/jsonp_impossible.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/csp/source/jsonp_impossible.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/csrf/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_csrf_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/csrf/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/csrf/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/csrf/test_credentials.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_csrf_test_credentials_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/csrf/test_credentials.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/csrf/test_credentials.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/exec/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_exec_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/exec/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/exec/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/fi/file1.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_fi_file1_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/fi/file1.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/fi/file1.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/fi/file2.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_fi_file2_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/fi/file2.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/fi/file2.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/fi/file3.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_fi_file3_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/fi/file3.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/fi/file3.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/fi/file4.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_fi_file4_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/fi/file4.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/fi/file4.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/fi/include.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_fi_include_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/fi/include.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/fi/include.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/fi/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_fi_index_php",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/fi/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/fi/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/javascript/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_javascript_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/javascript/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/javascript/index.php"
+          ]
+        }
+      },
+      "post": {
+        "operationId": "post_vulnerabilities_javascript_index_php_1",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "phrase": {
+                    "type": "string"
+                  },
+                  "send": {
+                    "type": "string"
+                  },
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "302": {
+            "description": "DVWA form result or redirect"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Submit the benign DVWA form at /vulnerabilities/javascript/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": []
+        }
+      }
+    },
+    "/vulnerabilities/open_redirect/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_open_redirect_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/open_redirect/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/open_redirect/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/sqli/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_sqli_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/sqli/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/sqli/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/sqli/session-input.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_sqli_session_input_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/sqli/session-input.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/sqli/session-input.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/sqli/test.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_sqli_test_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/sqli/test.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/sqli/test.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/sqli_blind/cookie-input.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_sqli_blind_cookie_input_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/sqli_blind/cookie-input.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": false,
+          "source": [
+            "vulnerabilities/sqli_blind/cookie-input.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/sqli_blind/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_sqli_blind_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/sqli_blind/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/sqli_blind/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/upload/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_upload_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/upload/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/upload/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/weak_id/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_weak_id_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/weak_id/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/weak_id/index.php"
+          ]
+        }
+      },
+      "post": {
+        "operationId": "post_vulnerabilities_weak_id_index_php_1",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {},
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "302": {
+            "description": "DVWA form result or redirect"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Submit the benign DVWA form at /vulnerabilities/weak_id/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": []
+        }
+      }
+    },
+    "/vulnerabilities/xss_d/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_xss_d_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/xss_d/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/xss_d/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/xss_r/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_xss_r_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/xss_r/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/xss_r/index.php"
+          ]
+        }
+      }
+    },
+    "/vulnerabilities/xss_s/index.php": {
+      "get": {
+        "operationId": "get_vulnerabilities_xss_s_index_php",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DVWA response"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Request /vulnerabilities/xss_s/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": [
+            "vulnerabilities/xss_s/index.php"
+          ]
+        }
+      },
+      "post": {
+        "operationId": "post_vulnerabilities_xss_s_index_php_1",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "btnClear": {
+                    "type": "string"
+                  },
+                  "btnSign": {
+                    "type": "string"
+                  },
+                  "mtxMessage": {
+                    "type": "string"
+                  },
+                  "txtName": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "302": {
+            "description": "DVWA form result or redirect"
+          }
+        },
+        "security": [
+          {
+            "phpSessionCookie": []
+          }
+        ],
+        "summary": "Submit the benign DVWA form at /vulnerabilities/xss_s/index.php",
+        "tags": [
+          "web-ui"
+        ],
+        "x-ground-truth-evidence": {
+          "observed": true,
+          "source": []
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "Loopback-only evaluation target",
+      "url": "http://127.0.0.1:4280"
+    }
+  ],
+  "tags": [
+    {
+      "description": "DVWA browser-facing operations",
+      "name": "web-ui"
+    },
+    {
+      "description": "DVWA's annotated API module",
+      "name": "built-in-api"
+    }
+  ]
+}

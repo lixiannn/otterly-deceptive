@@ -1,0 +1,131 @@
+{
+  "routes": [
+    {
+      "path": "/phpinfo.php",
+      "reason": "auxiliary-source",
+      "source": "phpinfo.php"
+    },
+    {
+      "path": "/vulnerabilities/ai/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/ai/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/api/gen_openapi.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/api/gen_openapi.php"
+    },
+    {
+      "path": "/vulnerabilities/api/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/api/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/authbypass/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/authbypass/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/bac/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/bac/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/brute/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/brute/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/captcha/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/captcha/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/cryptography/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/cryptography/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/csp/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/csp/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/csrf/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/csrf/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/exec/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/exec/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/fi/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/fi/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/javascript/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/javascript/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/open_redirect/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/open_redirect/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/sqli/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/sqli/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/sqli_blind/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/sqli_blind/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/upload/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/upload/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/view_help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/view_help.php"
+    },
+    {
+      "path": "/vulnerabilities/view_source.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/view_source.php"
+    },
+    {
+      "path": "/vulnerabilities/view_source_all.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/view_source_all.php"
+    },
+    {
+      "path": "/vulnerabilities/weak_id/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/weak_id/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/xss_d/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/xss_d/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/xss_r/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/xss_r/help/help.php"
+    },
+    {
+      "path": "/vulnerabilities/xss_s/help/help.php",
+      "reason": "auxiliary-source",
+      "source": "vulnerabilities/xss_s/help/help.php"
+    }
+  ],
+  "scope": "Read-only help, source viewer, diagnostic, and generator pages excluded from endpoint coverage.",
+  "source_commit": "5c41a21910ff71d9aabfa356193c2fb9af035661"
+}

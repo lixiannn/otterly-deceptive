@@ -1,0 +1,35 @@
+name: otterly-deceptive-management
+
+services:
+  management:
+    image: otterly-deceptive-management:local
+    build:
+      context: .
+      dockerfile: Dockerfile.management
+    environment:
+      OTTERLY_MANAGEMENT_LISTEN: "0.0.0.0:8081"
+      OTTERLY_MANAGEMENT_DATA_DIR: "/var/lib/otterly-management"
+      OTTERLY_TELEMETRY_DIR: "/var/lib/otterly-telemetry"
+      OTTERLY_MANAGEMENT_ALLOWED_HOSTS: "localhost,127.0.0.1,::1"
+      OTTERLY_PLANNER_API_KEY: "${OTTERLY_PLANNER_API_KEY:-}"
+    ports:
+      - "127.0.0.1:${OTTERLY_MANAGEMENT_PORT:-8081}:8081"
+    volumes:
+      - management-data:/var/lib/otterly-management
+      - telemetry:/var/lib/otterly-telemetry:ro
+    networks:
+      - management
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/otterly-management", "healthcheck"]
+      interval: 15s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+
+networks:
+  management:
+
+volumes:
+  management-data:
+  telemetry:
+    name: otterly-telemetry

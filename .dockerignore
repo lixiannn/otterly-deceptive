@@ -1,0 +1,15 @@
+.git
+.agents
+.codex
+.env
+.env.*
+bin
+coverage.out
+/telemetry
+*.jsonl
+*.log
+planner.json
+*.draft.json
+*.review.md
+/management-data
+/web/node_modules
