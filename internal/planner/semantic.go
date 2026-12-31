@@ -45,8 +45,6 @@ type OperationIntent struct {
 	TargetState       string `json:"target_state,omitempty"`
 }
 
-var semanticBehaviors = []string{"browse", "retrieve", "create", "update", "delete", "progress", "lookup", "export"}
-
 func intentResponseSchema() map[string]any {
 	field := map[string]any{
 		"type":                 "object",
@@ -95,7 +93,6 @@ func intentResponseSchema() map[string]any {
 			"method":              map[string]any{"type": "string", "enum": []string{"GET", "POST", "PATCH", "DELETE"}, "description": "HTTP method chosen for this application operation."},
 			"path":                map[string]any{"type": "string", "minLength": 1, "maxLength": 256, "description": "Complete new route path beginning with /, for example /reports/exports or /reports/exports/{export_id}."},
 			"source_operation_id": map[string]any{"type": "string", "minLength": 1, "description": "Optional existing operation ID that inspired this extension. Omit when no single operation is the source."},
-			"behavior":            map[string]any{"type": "string", "enum": semanticBehaviors, "description": "Optional application behavior. Omit for ordinary REST operations; the compiler can infer it from method and path."},
 			"entity":              map[string]any{"type": "string", "minLength": 1, "maxLength": 64, "description": "Entity key used by the proposed operation."},
 			"purpose":             map[string]any{"type": "string", "minLength": 1, "maxLength": 512, "description": "Concise description of the operation in ordinary application language."},
 			"route_hint":          map[string]any{"type": "string", "maxLength": 64, "description": "Legacy fallback hint. Do not use when path is supplied."},

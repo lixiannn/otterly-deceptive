@@ -183,6 +183,9 @@ func (c *Service) applyDefaults() {
 	if c.Version == 0 {
 		c.Version = 2
 	}
+	if c.Mode == "" {
+		c.Mode = "deceive"
+	}
 	if c.Listen == "" {
 		c.Listen = "127.0.0.1:8080"
 	}
@@ -226,6 +229,18 @@ func (c *Service) applyDefaults() {
 	}
 	if c.Evidence.Dedupe.Duration == 0 {
 		c.Evidence.Dedupe.Duration = time.Minute
+	}
+	if c.Evidence.Session.Enabled == nil {
+		enabled := true
+		c.Evidence.Session.Enabled = &enabled
+	}
+	if c.Evidence.Canary.Enabled == nil {
+		enabled := true
+		c.Evidence.Canary.Enabled = &enabled
+	}
+	if c.Evidence.IP.Enabled == nil {
+		enabled := true
+		c.Evidence.IP.Enabled = &enabled
 	}
 	if c.Evidence.Session.LowTotal == 0 {
 		c.Evidence.Session.LowTotal = 2

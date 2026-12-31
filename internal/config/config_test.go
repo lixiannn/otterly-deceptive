@@ -23,13 +23,22 @@ func TestParseAppliesV2DefaultsAndRejectsLegacyFields(t *testing.T) {
 	if cfg.Listen != "127.0.0.1:8080" || cfg.SessionTTL.Duration != 24*time.Hour {
 		t.Fatalf("defaults not applied: %+v", cfg)
 	}
+	defaultedMode := strings.Replace(validServiceConfig, `,
+  "mode": "deceive"`, "", 1)
+	modeCfg, err := Parse([]byte(defaultedMode))
+	if err != nil {
+		t.Fatalf("Parse() without mode error = %v", err)
+	}
+	if modeCfg.Mode != "deceive" {
+		t.Fatalf("default mode = %q", modeCfg.Mode)
+	}
 	if !cfg.SessionCookiesEnabled() || cfg.SessionCookie != "sid" || cfg.ContainmentCookieEnabled || cfg.ContainmentCookie != "" {
 		t.Fatalf("unexpected internal cookie defaults: %+v", cfg)
 	}
 	if !cfg.RequestInspection.InspectCredentials() {
 		t.Fatal("body credential inspection is disabled by default")
 	}
-	if cfg.Evidence.Session.Active(false) || cfg.Evidence.IP.Active(false) || !cfg.Evidence.Canary.Active(true) {
+	if !cfg.Evidence.Session.Active(false) || !cfg.Evidence.IP.Active(false) || !cfg.Evidence.Canary.Active(false) {
 		t.Fatalf("unexpected default correlation policy: %+v", cfg.Evidence)
 	}
 	if cfg.Planning.AnchorStrategy != "all" {

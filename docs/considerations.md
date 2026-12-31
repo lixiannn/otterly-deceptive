@@ -78,7 +78,7 @@ False negatives can occur when:
 - the request goes to another proxy instance with a different in-memory registry;
 - the caller uses a route that is not represented in the approved OpenAPI contract.
 
-False positives can occur from shared NAT addresses, reused browser cookies, automated authorization scanners, or a copied token. IP correlation is optional and should not be treated as attribution. Confirmed evidence means a lure credential was observed outside a decoy path, not that a particular person acted.
+False positives can occur from shared NAT addresses, reused browser cookies, automated authorization scanners, or a copied token. IP correlation is enabled by default but can be disabled and should not be treated as attribution. Confirmed evidence means a lure credential was observed outside a decoy path, not that a particular person acted.
 
 ## State and availability limits
 

@@ -118,10 +118,10 @@ func (t *Tracker) Record(observation Observation) Result {
 		}
 		seen[key] = b
 	}
-	if observation.SessionID != "" && t.cfg.Session.Active(false) {
+	if observation.SessionID != "" && t.cfg.Session.Active(true) {
 		observe("session:"+observation.SessionID, "session", observation.SessionID, true)
 	}
-	if observation.CanarySessionID != "" && t.cfg.Session.Active(false) && observation.CanarySessionID != observation.SessionID {
+	if observation.CanarySessionID != "" && t.cfg.Session.Active(true) && observation.CanarySessionID != observation.SessionID {
 		observe("session:"+observation.CanarySessionID, "session", observation.CanarySessionID, true)
 	}
 	canaryIDs := observation.CanaryIDs
@@ -131,7 +131,7 @@ func (t *Tracker) Record(observation Observation) Result {
 	for _, canaryID := range canaryIDs {
 		observe("canary:"+canaryID, "canary", canaryID, canaryID != "" && t.cfg.Canary.Active(true))
 	}
-	if observation.ClientIP != "" && t.cfg.IP.Active(false) {
+	if observation.ClientIP != "" && t.cfg.IP.Active(true) {
 		observe("ip:"+observation.ClientIP, "ip", observation.ClientIP, true)
 	}
 	duplicate := !added

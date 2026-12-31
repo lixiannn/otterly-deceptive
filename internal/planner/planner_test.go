@@ -178,6 +178,9 @@ func TestGenerateUsesMinimalIntentAndDeterministicCompiler(t *testing.T) {
 	if _, exists := operationProperties["key"]; exists {
 		t.Fatalf("operation schema still requires model-supplied keys: %#v", operationProperties)
 	}
+	if _, exists := operationProperties["behavior"]; exists {
+		t.Fatalf("operation schema still asks the model to classify behavior: %#v", operationProperties)
+	}
 	messages := captured["messages"].([]any)
 	system := messages[0].(map[string]any)["content"].(string)
 	user := messages[1].(map[string]any)["content"].(string)
@@ -710,7 +713,7 @@ func TestCompilerAllowsSpecificStaticRouteAlongsideParameterRoute(t *testing.T) 
 	}
 }
 
-func TestCompilerNormalizesRetrieveWhenExactRouteImpliesAnotherBehavior(t *testing.T) {
+func TestCompilerInfersBehaviorFromMethodAndPath(t *testing.T) {
 	for _, testCase := range []struct {
 		name         string
 		method       string
@@ -722,6 +725,10 @@ func TestCompilerNormalizesRetrieveWhenExactRouteImpliesAnotherBehavior(t *testi
 		{name: "export get", method: "GET", path: "/reports/export", wantAction: "download", wantWeakness: model.WeaknessBulkExport},
 		{name: "collection post", method: "POST", path: "/reports", wantAction: "create", wantWeakness: model.WeaknessMassAssignment},
 		{name: "record get", method: "GET", path: "/reports/{reportId}/summary", wantAction: "get", wantWeakness: model.WeaknessDirectObject},
+		{name: "record patch", method: "PATCH", path: "/reports/{reportId}", wantAction: "update", wantWeakness: model.WeaknessDirectObject},
+		{name: "record delete", method: "DELETE", path: "/reports/{reportId}", wantAction: "delete", wantWeakness: model.WeaknessDirectObject},
+		{name: "record action", method: "POST", path: "/reports/{reportId}/approve", wantAction: "action", wantWeakness: model.WeaknessPrivilegedAction},
+		{name: "root export", method: "GET", path: "/exports/reports", wantAction: "download", wantWeakness: model.WeaknessBulkExport},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			intent := GenerationIntent{
@@ -1209,6 +1216,13 @@ func TestPlannerConfigDefaultsAndLegacyBudgetCompatibility(t *testing.T) {
 	}
 	if evaluationFile.MaxRetries != 2 {
 		t.Fatalf("evaluation max_retries = %d, want 2", evaluationFile.MaxRetries)
+	}
+	trimmed, err := ParseConfig([]byte(`{"provider":"openai-compatible","base_url":"  \ufeffhttps://openrouter.ai/api/v1\u200b  ","model":" \ufeffdeepseek/deepseek-v4.1-flash-1214\u2060 "}`))
+	if err != nil {
+		t.Fatalf("planner config with surrounding whitespace was rejected: %v", err)
+	}
+	if trimmed.BaseURL != "https://openrouter.ai/api/v1" || trimmed.Model != "deepseek/deepseek-v4.1-flash-1214" {
+		t.Fatalf("trimmed planner config = base_url %q model %q", trimmed.BaseURL, trimmed.Model)
 	}
 	if _, err := ParseConfig([]byte(`{"provider":"openai-compatible","base_url":"http://127.0.0.1:9000/v1","model":"model","max_retries":4}`)); err == nil {
 		t.Fatal("max_retries above three was accepted")

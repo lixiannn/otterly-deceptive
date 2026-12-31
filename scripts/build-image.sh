@@ -34,7 +34,9 @@ trap 'rm -rf "$STAGE_DIR"' EXIT
 
 mkdir -p "$STAGE_DIR/bundle"
 cp "$ROOT_DIR/go.mod" "$ROOT_DIR/go.sum" "$ROOT_DIR/Dockerfile" "$STAGE_DIR/"
+cp "$ROOT_DIR/LICENSE" "$ROOT_DIR/THIRD_PARTY_NOTICES.md" "$STAGE_DIR/"
 cp -R "$ROOT_DIR/cmd" "$ROOT_DIR/internal" "$STAGE_DIR/"
+cp -R "$ROOT_DIR/third_party" "$STAGE_DIR/"
 cp \
   "$BUNDLE_ABS/plan.json" \
   "$BUNDLE_ABS/config.json" \

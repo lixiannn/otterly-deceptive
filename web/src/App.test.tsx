@@ -302,7 +302,7 @@ describe("management dashboard", () => {
     expect(new Headers(repairRequest?.init?.headers).get("If-Match")).toBe("4");
   });
 
-  it("clears a failed generation alert after the same draft validates", async () => {
+  it("clears a failed generation alert after its preserved draft is replaced by a validated plan", async () => {
     window.history.replaceState(null, "", "/applications/workspace-1/plans");
     const staleReport = { valid: false, findings: [{ path: "operations[1]", message: "stale overlap finding" }] };
     const failedJob = {
@@ -310,7 +310,7 @@ describe("management dashboard", () => {
       workspace_id: "workspace-1",
       status: "failed",
       input_revision: 4,
-      plan_sha256: sampleWorkspace.validation!.plan_sha256,
+      plan_sha256: "b".repeat(64),
       error: "planner failed after 3 attempt(s): semantic_failure: stale overlap finding",
       validation: staleReport,
       created_at: "2026-01-01T00:00:00Z",
@@ -332,6 +332,7 @@ describe("management dashboard", () => {
     await waitFor(() => expect(jobsRequested).toBe(true));
     await act(async () => { await new Promise((resolve) => window.setTimeout(resolve, 0)); });
     expect(screen.queryByText("Generated draft needs fixes")).not.toBeInTheDocument();
+    expect(screen.queryByText("Generation failed")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Repair" })).not.toBeInTheDocument();
   });
 
@@ -541,6 +542,43 @@ describe("management dashboard", () => {
     await screen.findByRole("heading", { name: "Applications" });
     navigate("/applications/new?step=3&workspace=workspace-1");
     expect(await screen.findByLabelText("Response format")).toHaveValue("none");
+  });
+
+  it("defaults onboarding model configuration to OpenRouter and DeepSeek", async () => {
+    window.history.replaceState(null, "", "/applications/new?step=3&workspace=workspace-1");
+    const plannerWorkspace: Workspace = { ...sampleWorkspace, planner_config: undefined };
+    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      if (url === "/api/v1/workspaces") return jsonResponse([{ id: "workspace-1", name: "Orders", updated_at: "2026", genuine_operation_count: 1, proposed_decoy_count: 1, plan_state: "validated" }]);
+      if (url === "/api/v1/workspaces/workspace-1") return jsonResponse(plannerWorkspace);
+      return jsonResponse([]);
+    });
+    render(<App />);
+    expect(await screen.findByLabelText("API base URL")).toHaveValue("https://openrouter.ai/api/v1");
+    expect(screen.getByLabelText("Model")).toHaveValue("deepseek/deepseek-v4.1-flash-1214");
+  });
+
+  it("reuses the uploaded contract and restores application details when navigating back", async () => {
+    window.history.replaceState(null, "", "/applications/new?step=2&workspace=workspace-1");
+    const savedWorkspace: Workspace = {
+      ...sampleWorkspace,
+      service_config: { origin: "http://host.docker.internal:8890" },
+    };
+    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      if (url === "/api/v1/workspaces") return jsonResponse([{ id: "workspace-1", name: "Orders", updated_at: "2026", genuine_operation_count: 1, proposed_decoy_count: 1, plan_state: "validated" }]);
+      if (url === "/api/v1/workspaces/workspace-1") return jsonResponse(savedWorkspace);
+      return jsonResponse([]);
+    });
+    render(<App />);
+    const continueButton = await screen.findByRole("button", { name: "Continue with current contract" });
+    expect(continueButton).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(await screen.findByLabelText("Application name")).toHaveValue("Orders");
+    expect(screen.getByLabelText("Origin URL")).toHaveValue("http://host.docker.internal:8890");
+    expect(screen.getByRole("button", { name: "Continue" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByRole("button", { name: "Continue with current contract" })).toBeInTheDocument();
   });
 
   it("keeps the selected workspace when older workspace responses resolve", async () => {

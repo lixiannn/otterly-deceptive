@@ -2,6 +2,8 @@ import type { Json, Operation, Plan, SpecOperation, ValidationReport, Workspace,
 
 export const TELEMETRY_VOLUME_ROOT = "/var/log/otterly";
 export const DEFAULT_DASHBOARD_SOURCE = "runtime";
+export const DEFAULT_PLANNER_BASE_URL = "https://openrouter.ai/api/v1";
+export const DEFAULT_PLANNER_MODEL = "deepseek/deepseek-v4.1-flash-1214";
 
 export function validDashboardSource(value: string): boolean {
   return /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(value);
@@ -27,7 +29,7 @@ export function dashboardTelemetryPaths(source: string): { audit_path: string; a
 export function defaultServiceConfig(): Json {
   return {
     version: 2,
-    mode: "observe",
+    mode: "deceive",
     listen: "0.0.0.0:8080",
     control_listen: "127.0.0.1:9090",
     origin: "",
@@ -43,9 +45,9 @@ export function defaultServiceConfig(): Json {
     evidence: {
       window: "10m",
       dedupe_window: "1m",
-      session: { enabled: false, low_total: 2, medium_distinct: 2, high_distinct: 3 },
+      session: { enabled: true, low_total: 2, medium_distinct: 2, high_distinct: 3 },
       canary: { enabled: true, low_total: 2, medium_distinct: 2, high_distinct: 3 },
-      ip: { enabled: false, low_total: 2, medium_distinct: 2, high_distinct: 3 },
+      ip: { enabled: true, low_total: 2, medium_distinct: 2, high_distinct: 3 },
     },
     alerts: { cooldown: "5m" },
     webhook: {
@@ -81,8 +83,8 @@ export function defaultServiceConfig(): Json {
 export function defaultPlannerConfig(): Json {
   return {
     provider: "openai-compatible",
-    base_url: "https://api.openai.com/v1",
-    model: "gpt-4.1",
+    base_url: DEFAULT_PLANNER_BASE_URL,
+    model: DEFAULT_PLANNER_MODEL,
     api_key_env: "OTTERLY_PLANNER_API_KEY",
     headers_env: {},
     response_format: "json_schema",
@@ -91,6 +93,22 @@ export function defaultPlannerConfig(): Json {
     max_retries: 2,
     complexity: "coherent",
   };
+}
+
+export function normalizePlannerConfig(config: Json): Json {
+  return {
+    ...config,
+    base_url: trimPlannerText(config.base_url),
+    model: trimPlannerText(config.model),
+  };
+}
+
+function trimPlannerText(value: unknown): string {
+  return String(value ?? "").replace(/^[\s\u200b-\u200d\u2060\ufeff]+|[\s\u200b-\u200d\u2060\ufeff]+$/gi, "");
+}
+
+export function plannerConfigOrDefault(config?: Json): Json {
+  return config && Object.keys(config).length > 0 ? config : defaultPlannerConfig();
 }
 
 export function emptyPlan(): Plan {

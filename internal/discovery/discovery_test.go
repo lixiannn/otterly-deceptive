@@ -161,7 +161,7 @@ func TestBuildUsesConsistentClientRepresentationWithoutMutatingSource(t *testing
 	}
 }
 
-func TestBuildRejectsGeneratedOperationIDCollision(t *testing.T) {
+func TestBuildDisambiguatesGeneratedOperationIDCollision(t *testing.T) {
 	spec, err := openapi.Parse([]byte(discoverySpec))
 	if err != nil {
 		t.Fatal(err)
@@ -171,7 +171,31 @@ func TestBuildRejectsGeneratedOperationIDCollision(t *testing.T) {
 	collision := publicOperationID(plan.Operations[1], resource)
 	paths := spec.Raw["paths"].(map[string]any)
 	paths["/orders"].(map[string]any)["get"].(map[string]any)["operationId"] = collision
+	document, err := Build(spec, plan)
+	if err != nil {
+		t.Fatalf("Build() error = %v", err)
+	}
+	var decoded map[string]any
+	if err := json.Unmarshal(document, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	generated := decoded["paths"].(map[string]any)["/internal/orders/{batchId}/audit"].(map[string]any)["get"].(map[string]any)
+	if generated["operationId"] != collision+"2" {
+		t.Fatalf("generated operationId = %#v, want %q", generated["operationId"], collision+"2")
+	}
+	if decoded["paths"].(map[string]any)["/orders"].(map[string]any)["get"].(map[string]any)["operationId"] != collision {
+		t.Fatal("existing operationId was modified")
+	}
+}
+
+func TestBuildRejectsExplicitOperationIDCollision(t *testing.T) {
+	spec, err := openapi.Parse([]byte(discoverySpec))
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan := discoveryPlan()
+	plan.Operations[1].PublicOperationID = "listOrders"
 	if _, err := Build(spec, plan); err == nil {
-		t.Fatal("Build() accepted a generated operationId collision")
+		t.Fatal("Build() accepted an explicit operationId collision")
 	}
 }

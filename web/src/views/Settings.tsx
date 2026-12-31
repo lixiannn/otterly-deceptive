@@ -7,8 +7,9 @@ import {
   clone,
   dashboardSourceFromName,
   dashboardTelemetryPaths,
-  defaultPlannerConfig,
   defaultServiceConfig,
+  normalizePlannerConfig,
+  plannerConfigOrDefault,
   TELEMETRY_VOLUME_ROOT,
   updateAt,
   validDashboardSource,
@@ -43,7 +44,7 @@ export function SettingsView({ workspaceId }: { workspaceId: string }) {
   const workspace = store.workspaces[workspaceId];
   const [section, setSection] = useState<(typeof sections)[number][0]>("mode");
   const [service, setService] = useState<Json>(() => clone(workspace?.service_config ?? defaultServiceConfig()));
-  const [planner, setPlanner] = useState<Json>(() => clone(workspace?.planner_config ?? defaultPlannerConfig()));
+  const [planner, setPlanner] = useState<Json>(() => clone(plannerConfigOrDefault(workspace?.planner_config)));
   const [jsonValid, setJsonValid] = useState(true);
   const [plannerJsonValid, setPlannerJsonValid] = useState(true);
   const [busy, setBusy] = useState("");
@@ -56,7 +57,7 @@ export function SettingsView({ workspaceId }: { workspaceId: string }) {
     const serviceDraft = store.drafts[serviceKey]?.value as Json | undefined;
     const plannerDraft = store.drafts[plannerKey]?.value as Json | undefined;
     setService(clone(serviceDraft ?? workspace.service_config ?? defaultServiceConfig()));
-    setPlanner(clone(plannerDraft ?? workspace.planner_config ?? defaultPlannerConfig()));
+    setPlanner(clone(plannerDraft ?? plannerConfigOrDefault(workspace.planner_config)));
   }, [workspace?.id, workspace?.revision]);
 
   useEffect(() => {
@@ -93,7 +94,10 @@ export function SettingsView({ workspaceId }: { workspaceId: string }) {
   const value = (path: string) => pathValue(service, path);
   const text = (path: string) => String(value(path) ?? "");
   const number = (path: string, fallback = 0) => Number(value(path) ?? fallback);
-  const boolean = (path: string) => Boolean(value(path));
+  const boolean = (path: string, fallback = false) => {
+    const current = value(path);
+    return current === undefined ? fallback : Boolean(current);
+  };
   const dashboardSource = text("telemetry.dashboard_source");
   const dashboardSourceValid = dashboardSource === "" || validDashboardSource(dashboardSource);
   const setDashboardTelemetry = (enabled: boolean) => {
@@ -130,7 +134,7 @@ export function SettingsView({ workspaceId }: { workspaceId: string }) {
       let updated = workspace;
       if (section === "model") {
         if (!plannerJsonValid) throw new Error("Fix invalid JSON before saving.");
-        const next = await api.savePlannerConfig(workspace.id, updated.revision, planner);
+        const next = await api.savePlannerConfig(workspace.id, updated.revision, normalizePlannerConfig(planner));
         updated = next;
         store.updateWorkspace(updated);
         store.clearDraft(plannerKey);
@@ -185,7 +189,7 @@ export function SettingsView({ workspaceId }: { workspaceId: string }) {
             {section === "evidence" && <>
               <header><h2>Evidence correlation</h2><p>Control which weak signals are correlated within the evidence window. These signals do not assign a maliciousness score.</p></header>
               <div className="form-grid two"><Field label="Correlation window"><input value={text("evidence.window")} onChange={(event) => changeService("evidence.window", event.target.value)} /></Field><Field label="Duplicate suppression window"><input value={text("evidence.dedupe_window")} onChange={(event) => changeService("evidence.dedupe_window", event.target.value)} /></Field></div>
-              {([["session", "Session activity", "Correlate behavior within a signed client session."], ["canary", "Canary replay", "Correlate use of issued synthetic credentials."], ["ip", "Client address", "Correlate activity by observed client IP address."]] as const).map(([id, label, hint]) => <Toggle key={id} label={label} hint={hint} checked={boolean(`evidence.${id}.enabled`)} onChange={(next) => changeService(`evidence.${id}.enabled`, next)} />)}
+              {([["session", "Session activity", "Correlate behavior within a signed client session."], ["canary", "Canary replay", "Correlate use of issued synthetic credentials."], ["ip", "Client address", "Correlate activity by observed client IP address."]] as const).map(([id, label, hint]) => <Toggle key={id} label={label} hint={hint} checked={boolean(`evidence.${id}.enabled`, true)} onChange={(next) => changeService(`evidence.${id}.enabled`, next)} />)}
             </>}
             {section === "thresholds" && <>
               <header><h2>Alert thresholds</h2><p>Thresholds map observed interactions to low, medium, or high alert severity. A threshold must remain internally consistent.</p></header>

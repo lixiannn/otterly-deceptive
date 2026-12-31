@@ -17,7 +17,7 @@ The reviewed runtime artifact remains an application profile, resources, and ope
 
 The planner is framed as an application design task. It receives the parsed OpenAPI document, application overview, trusted planning defaults, the operation inventory, and an advisory minimum proposal count. Its structured response contains a feature summary, business entities with illustrative values and explicit relationships, and proposed operations with model-selected paths and HTTP methods. `source_operation_id` is optional provenance. The model does not contain technical Plan v2 IDs, response codes, duplicated schemas, fixtures, pagination, workflows, security declarations, tags, or capacity mechanics.
 
-`internal/planner` compiles that intent deterministically with the normalized contract and trusted service configuration. Scalar field types are inferred from illustrative values, enum options come from `allowed_values`, and explicit relationships become reference fields and resource links. Unambiguous singular/plural entity aliases are normalized before compilation. A relationship targeting an application resource that exists in the supplied OpenAPI inventory but is not proposed as a new entity becomes a scalar reference field with safe illustrative IDs rather than a shadow relationship. Entity fields become bounded schemas and fixtures while safe model-generated illustrative values are retained. Operation behavior determines the JSON request/response shape and state mechanics from the chosen method and route shape. The compiler also assigns a reviewed weakness profile to each generated behavior and links operations on the same resource into a bounded collection-to-record-to-action follow-up graph. Model-selected paths and methods are retained verbatim; collisions are reported for repair rather than rewritten. IDs, references, pagination/query parameters, collection/error conventions, and optional locale defaults are derived by Go. Unsupported semantic references and host-using lookups without an explicit allowlist are semantic failures.
+`internal/planner` compiles that intent deterministically with the normalized contract and trusted service configuration. Scalar field types are inferred from illustrative values, enum options come from `allowed_values`, and explicit relationships become reference fields and resource links. Unambiguous singular/plural entity aliases are normalized before compilation. A relationship targeting an application resource that exists in the supplied OpenAPI inventory but is not proposed as a new entity becomes a scalar reference field with safe illustrative IDs rather than a shadow relationship. Entity fields become bounded schemas and fixtures while safe model-generated illustrative values are retained. The compiler determines JSON request/response shape and state mechanics from the chosen method and route shape; the model does not classify operations. It also assigns a reviewed weakness profile to each generated behavior and links operations on the same resource into a bounded collection-to-record-to-action follow-up graph. Model-selected paths and methods are retained verbatim; collisions are reported for repair rather than rewritten. IDs, references, pagination/query parameters, collection/error conventions, and optional locale defaults are derived by Go. Unsupported semantic references and host-using lookups without an explicit allowlist are semantic failures.
 
 The compiler retains the complete existing route inventory for collision prevention. It does not enforce a deterministic operation-count or operation-to-anchor coverage gate and does not require one proposal per existing operation.
 
@@ -80,13 +80,16 @@ The subset has two purposes: it can be checked without an interpreter or network
 - wrong contract versions, missing resources, invalid schemas, unsupported keywords, and excessive plan size or operation count;
 - broken fixture graphs, duplicate fixture IDs, unknown relationship targets, and invalid job transitions or limits;
 - route-template ambiguity with genuine operations, another decoy, or the discovery route; literal segments beat parameters, while identical literal/parameter shapes still collide;
-- invalid weakness profiles, secured or genuine operations carrying a weakness profile, and follow-up links with missing, duplicate, self-referential, or cross-resource targets;
+- invalid weakness profiles and secured or genuine operations carrying a weakness profile;
 - unknown optional `anchor_operation_id` values;
 - invalid HTTP methods, parameter declarations, pagination limits, workflows, lookups, responses, or synthetic auth references;
+- discovery-document generation failures, including collisions from explicit client-facing operation IDs; compiler-generated IDs are deterministically disambiguated;
 - placeholder domains and values such as reserved example/test domains, dummy markers, HTML/code/template syntax, private-key/API-key shapes, payment-card-like and phone-like values;
 - unsafe metadata and credentials in required request fields.
 
 Validation reports stable codes and separates hard safety/compatibility findings from quality findings. Planning requests an advisory minimum proposal count based on `decoy_coverage_percent` (and adds a JSON Schema `minItems` constraint when schema-constrained responses are used), but validation does not enforce an operation-count, anchor, or application-area coverage quota. Remaining quality findings are limited to internal deception terminology in client-visible metadata and artificial fixture labels; they do not trigger automatic repair and do not invalidate an otherwise hard-valid plan. Approval requires explicit acknowledgement of remaining quality warnings; hard safety boundaries cannot be waived. Validation is intentionally structural and pattern-based and cannot prove business prose consistency, so operators still review the resulting plan.
+
+Validation does not enforce REST-style action naming or route-shape conventions. The compiler derives those details from the selected HTTP method and path for generated plans, while manually edited plans remain the operator's responsibility. Follow-up links are advisory response metadata: unresolved or cross-resource targets are ignored at runtime and do not block validation.
 
 ## Shadow runtime
 
@@ -183,7 +186,7 @@ The v2 service configuration applies these defaults when fields are omitted:
 | Setting | Default |
 | --- | --- |
 | listeners | `127.0.0.1:8080`, control `127.0.0.1:9090` |
-| mode | required (`observe` or `deceive`) |
+| mode | `deceive` (serve reviewed decoys); `observe` records hypothetical decisions |
 | session/containment cookies | session enabled as `sid`; containment disabled |
 | session TTL | 24 hours |
 | request inspection | 1 MiB, body credential inspection enabled |

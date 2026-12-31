@@ -64,7 +64,7 @@ Evidence can be correlated through:
 - **canary**: each verified issued credential ID;
 - **client IP**: optionally enabled, computed from the peer address and only trusted `trusted_upstream_proxies` forwarding headers.
 
-Default behavior is canary correlation only. Session correlation and IP correlation are opt-in through `evidence.session.enabled` and `evidence.ip.enabled`. A canary-linked session is still included in session correlation when enabled, even if the request itself carried no session cookie. If a request carries both a signed session and a canary, both identifiers are considered.
+Session, canary, and client IP correlation are all enabled by default. Each can be disabled explicitly through `evidence.session.enabled`, `evidence.canary.enabled`, and `evidence.ip.enabled`. A canary-linked session is still included in session correlation when enabled, even if the request itself carried no session cookie. If a request carries both a signed session and a canary, both identifiers are considered.
 
 IP correlation is advisory. NAT, load balancers, shared clients, and spoofable headers can make it noisy; OD only trusts forwarding headers from explicitly configured proxy CIDRs.
 

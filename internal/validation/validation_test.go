@@ -98,7 +98,7 @@ func TestValidateAcceptsCoherentV2Plan(t *testing.T) {
 	}
 }
 
-func TestValidateRequiresPathParametersForRecordActions(t *testing.T) {
+func TestValidateDoesNotEnforceCollectionActionNames(t *testing.T) {
 	for _, action := range []string{"get", "update", "action", "delete"} {
 		t.Run(action, func(t *testing.T) {
 			plan := validPlan()
@@ -106,34 +106,28 @@ func TestValidateRequiresPathParametersForRecordActions(t *testing.T) {
 			plan.Operations[1].Path = "/orders/reconciliation/" + action
 			plan.Operations[1].List = nil
 			plan.Operations[1].Parameters = nil
+			if action == "action" {
+				plan.Operations[1].Workflow = &model.Workflow{}
+			}
 			report := Validate(plan, mustSpec(t), mustConfig(t, validationConfig))
-			if report.HardValid || !strings.Contains(findings(report), "require a path parameter") {
-				t.Fatalf("%s collection operation was accepted: %+v", action, report.Findings)
+			if !report.HardValid {
+				t.Fatalf("%s collection operation was rejected: %+v", action, report.Findings)
 			}
 		})
 	}
 }
 
-func TestDirectObjectDoesNotDuplicateMissingPathFinding(t *testing.T) {
+func TestValidateDoesNotEnforcePathParametersForDirectObject(t *testing.T) {
 	plan := validPlan()
 	plan.Operations[1].Action = "get"
 	plan.Operations[1].Path = "/orders/reconciliation/batches"
 	plan.Operations[1].Weakness = model.WeaknessDirectObject
+	plan.Operations[1].Security = nil
 	plan.Operations[1].List = nil
 	plan.Operations[1].Parameters = nil
 	report := Validate(plan, mustSpec(t), mustConfig(t, validationConfig))
-	pathFindings := 0
-	weaknessFindings := 0
-	for _, finding := range report.Findings {
-		if strings.HasSuffix(finding.Path, ".path") && strings.Contains(finding.Message, "require a path parameter") {
-			pathFindings++
-		}
-		if strings.HasSuffix(finding.Path, ".weakness") && strings.Contains(finding.Message, "path parameter") {
-			weaknessFindings++
-		}
-	}
-	if pathFindings != 1 || weaknessFindings != 0 {
-		t.Fatalf("path findings=%d weakness findings=%d, all=%+v", pathFindings, weaknessFindings, report.Findings)
+	if !report.HardValid {
+		t.Fatalf("direct object without a path parameter was rejected: %+v", report.Findings)
 	}
 }
 
@@ -173,31 +167,21 @@ func TestValidateWeaknessProfiles(t *testing.T) {
 	}
 }
 
-func TestValidateOperationFollowUps(t *testing.T) {
-	list := model.Operation{ID: "list", Kind: "decoy", Resource: "orders"}
-	item := model.Operation{ID: "item", Kind: "decoy", Resource: "orders"}
-	list.FollowUps = []model.OperationLink{{Relation: "item", OperationID: item.ID}}
-	report := Report{}
-	validateOperationLinks(&report, "operations[0]", list, map[string]model.Operation{list.ID: list, item.ID: item})
-	if len(report.Findings) != 0 {
-		t.Fatalf("valid follow-up rejected: %+v", report.Findings)
+func TestValidateTreatsFollowUpLinksAsAdvisoryMetadata(t *testing.T) {
+	plan := validPlan()
+	plan.Operations[1].FollowUps = []model.OperationLink{{Relation: "item", OperationID: "missing"}}
+	report := Validate(plan, mustSpec(t), mustConfig(t, validationConfig))
+	if !report.HardValid {
+		t.Fatalf("advisory follow-up metadata was rejected: %+v", report.Findings)
 	}
+}
 
-	other := model.Operation{ID: "other", Kind: "decoy", Resource: "customers"}
-	genuine := model.Operation{ID: "genuine", Kind: "genuine_shadow", Resource: "orders"}
-	list.FollowUps = []model.OperationLink{
-		{Relation: "item", OperationID: "missing"},
-		{Relation: "item", OperationID: list.ID},
-		{Relation: "other", OperationID: other.ID},
-		{Relation: "real", OperationID: genuine.ID},
-	}
-	report = Report{}
-	validateOperationLinks(&report, "operations[0]", list, map[string]model.Operation{list.ID: list, other.ID: other, genuine.ID: genuine})
-	text := findings(report)
-	for _, expected := range []string{"does not exist", "cannot target its own", "same resource", "must be an extension operation", "duplicate follow-up"} {
-		if !strings.Contains(text, expected) {
-			t.Fatalf("missing finding %q in %s", expected, text)
-		}
+func TestValidateReportsExplicitDiscoveryOperationIDCollision(t *testing.T) {
+	plan := validPlan()
+	plan.Operations[1].PublicOperationID = "listOrders"
+	report := Validate(plan, mustSpec(t), mustConfig(t, validationConfig))
+	if report.HardValid || !strings.Contains(findings(report), "explicit discovery operationId") {
+		t.Fatalf("explicit discovery operationId collision was accepted: %+v", report.Findings)
 	}
 }
 

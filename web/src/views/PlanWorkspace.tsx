@@ -364,7 +364,7 @@ export function PlanWorkspace({ workspaceId }: { workspaceId: string }) {
   const latestJob = jobs[0];
   const latestJobInvalid = latestJob?.validation?.valid === false;
   const latestJobMatchesCurrentPlan = Boolean(latestJob?.plan_sha256) && latestJob.plan_sha256 === workspace.validation?.plan_sha256;
-  const latestJobResolvedByValidation = latestJobMatchesCurrentPlan && report?.valid === true;
+  const latestJobResolvedByValidation = report?.valid === true && Boolean(latestJob?.plan_sha256) && Boolean(workspace.validation?.plan_sha256);
   const latestJobHasDraft = latestJob?.status === "failed" && latestJobMatchesCurrentPlan && !latestJobResolvedByValidation;
   const latestJobIsRepair = latestJob?.kind === "repair";
   const showLatestJobAlert = Boolean(latestJob && !latestJobResolvedByValidation && (["queued", "running", "failed", "interrupted"].includes(latestJob.status) || (latestJob.status === "succeeded" && latestJobInvalid)));

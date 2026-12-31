@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/lixiannn/otterly-deceptive/internal/model"
@@ -63,7 +64,10 @@ func Build(spec model.Spec, plan model.Plan) ([]byte, error) {
 		}
 		operationID := publicOperationID(operation, resource)
 		if usedOperationIDs[operationID] {
-			return nil, fmt.Errorf("generated discovery operationId %q collides with an existing operation", operationID)
+			if operation.PublicOperationID != "" && !containsClientMarker(operation.PublicOperationID) {
+				return nil, fmt.Errorf("explicit discovery operationId %q collides with an existing operation", operationID)
+			}
+			operationID = uniqueGeneratedOperationID(operationID, usedOperationIDs)
 		}
 		usedOperationIDs[operationID] = true
 		entry := map[string]any{
@@ -115,6 +119,15 @@ func Build(spec model.Spec, plan model.Plan) ([]byte, error) {
 		return nil, err
 	}
 	return append(encoded, '\n'), nil
+}
+
+func uniqueGeneratedOperationID(base string, used map[string]bool) string {
+	for suffix := 2; ; suffix++ {
+		candidate := base + strconv.Itoa(suffix)
+		if !used[candidate] {
+			return candidate
+		}
+	}
 }
 
 func sortedMapKeys(input map[string]any) []string {

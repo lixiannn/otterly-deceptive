@@ -52,6 +52,8 @@ func ParseConfig(data []byte) (FileConfig, error) {
 	if err := decoder.Decode(&trailing); err != io.EOF {
 		return FileConfig{}, fmt.Errorf("planner config contains trailing data")
 	}
+	cfg.BaseURL = trimPlannerText(cfg.BaseURL)
+	cfg.Model = trimPlannerText(cfg.Model)
 	var fields map[string]json.RawMessage
 	_ = json.Unmarshal(data, &fields)
 	if cfg.Provider != "openai-compatible" {
@@ -100,6 +102,12 @@ func ParseConfig(data []byte) (FileConfig, error) {
 		return FileConfig{}, fmt.Errorf("max_retries must be between 0 and 3")
 	}
 	return cfg, nil
+}
+
+func trimPlannerText(value string) string {
+	value = strings.TrimSpace(value)
+	value = strings.Trim(value, "\u200b\u200c\u200d\u2060\ufeff")
+	return strings.TrimSpace(value)
 }
 
 func ResolveConfig(cfg FileConfig, getenv func(string) string) (Config, error) {

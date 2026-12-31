@@ -97,20 +97,20 @@ go run ./cmd/otterlydeceptive serve \
 
 ## Runtime configuration
 
-At minimum, a v2 service configuration selects `mode`, `origin`, and the two signing-key environment variable names. A complete local deployment should also set listeners, cookie names, telemetry paths, and bounded resources. Unknown fields are rejected, so keep the file exact to the v2 schema.
+At minimum, a v2 service configuration selects `origin`, `mode`, and the two signing-key environment variable names. `mode` defaults to `deceive` when omitted. A complete local deployment should also set listeners, cookie names, telemetry paths, and bounded resources. Unknown fields are rejected, so keep the file exact to the v2 schema.
 
 Important sections and constraints:
 
 | Section | Purpose | Notes |
 | --- | --- | --- |
-| `mode` | `observe` or `deceive` | observe records hypothetical decisions and forwards traffic |
+| `mode` | `observe` or `deceive` | defaults to `deceive`; observe records hypothetical decisions and forwards traffic |
 | `listen`, `control_listen` | proxy and health listeners | must differ; bind privately unless a trusted frontend is required |
 | `origin` | genuine upstream URL | absolute HTTP(S), no user info/query/fragment |
 | `session_key_env`, `canary_key_env` | signing key env names | must differ; each supplied value must be at least 32 bytes |
 | `session_cookie_*`, `containment_cookie*` | internal cookie controls | session defaults to enabled; containment is opt-in |
 | `request_inspection` | bounded credential scanning | body inspection defaults on; `inspection_limit_bytes` is bounded |
 | `discovery` | client-visible OpenAPI route and automatic Link advertisement | the management UI starts a new workspace with discovery enabled at `/openapi.json`; when parsing a raw service config, `enabled` defaults to false and must be set explicitly. When enabled, approved genuine and generated operation responses advertise the route through `Link: ...; rel="service-desc"` headers, and the discovery route must not be ambiguous with genuine or decoy operations |
-| `evidence`, `alerts`, `webhook` | correlation, cooldowns, delivery | thresholds and queue sizes are range-checked |
+| `evidence`, `alerts`, `webhook` | correlation, cooldowns, delivery | session, canary, and client IP correlation default on and can each be disabled explicitly; thresholds and queue sizes are range-checked |
 | `telemetry` | JSONL paths and optional dashboard source | setting `dashboard_source` derives and enforces `/var/log/otterly/<source>/audit.jsonl` and `/var/log/otterly/<source>/alerts.jsonl` |
 | `shadow_max_records`, `evidence_max_sessions` | memory bounds | hard runtime limits |
 | `decoy_coverage_percent` | advisory planning target | used to tell the model the minimum proposal count; not enforced as a deterministic validation quota |

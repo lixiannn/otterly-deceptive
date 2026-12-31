@@ -52,7 +52,7 @@ func (c Compiler) Compile(intent GenerationIntent) (CompiledPlan, []CompileIssue
 	issues := validateIntentShape(intent, c.Spec)
 	progressEntities := map[string]bool{}
 	for _, operation := range intent.Operations {
-		if normalizeSemanticKey(operation.Behavior) == "progress" {
+		if operationBehavior(operation) == "progress" {
 			progressEntities[normalizeSemanticKey(operation.Entity)] = true
 		}
 	}
@@ -221,7 +221,7 @@ func validateIntentShape(intent GenerationIntent, spec model.Spec) []CompileIssu
 		if operation.Entity == "" || len(operation.Entity) > 64 || !entities[normalizeSemanticKey(operation.Entity)] {
 			issues = append(issues, CompileIssue{Code: "unknown_entity", Path: path + ".entity", Message: fmt.Sprintf("unknown entity %q", operation.Entity)})
 		}
-		if operation.Behavior != "" && !supportedBehavior(operation.Behavior) {
+		if strings.TrimSpace(operation.Path) == "" && operation.Behavior != "" && !supportedBehavior(operation.Behavior) {
 			issues = append(issues, CompileIssue{Code: "unsupported_behavior", Path: path + ".behavior", Message: fmt.Sprintf("unsupported behavior %q", operation.Behavior)})
 		} else if operation.Behavior == "" && !exactRoute {
 			issues = append(issues, CompileIssue{Code: "behavior_required", Path: path + ".behavior", Message: "behavior is required when path and method are omitted"})
@@ -479,10 +479,7 @@ func compileOperation(semantic OperationIntent, index int, resources map[string]
 		if method == "" {
 			method, _ = operationMethodAndAction(behavior)
 		}
-		inferredBehavior := inferExactBehavior(method, path)
-		if behavior == "" || (behavior == "retrieve" && !pathContainsParameter(path) && inferredBehavior != "retrieve") {
-			behavior = inferredBehavior
-		}
+		behavior = inferExactBehavior(method, path)
 		_, action = operationMethodAndAction(behavior)
 		template, err := routes.Parse(path)
 		if err != nil {
@@ -585,18 +582,17 @@ func inferExactBehavior(method, rawPath string) string {
 	if index := strings.LastIndex(trimmed, "/"); index >= 0 {
 		last = trimmed[index+1:]
 	}
-	itemRoute := strings.HasPrefix(last, "{") && strings.HasSuffix(last, "}")
 	switch strings.ToUpper(method) {
 	case "GET":
-		if itemRoute {
-			return "retrieve"
-		}
-		if isExportSegment(last) {
+		if isExportPath(rawPath) {
 			return "export"
+		}
+		if pathContainsParameter(rawPath) {
+			return "retrieve"
 		}
 		return "browse"
 	case "POST":
-		if itemRoute || (pathContainsParameter(rawPath) && isActionSegment(last)) {
+		if pathContainsParameter(rawPath) && isActionSegment(last) {
 			return "progress"
 		}
 		return "create"
@@ -607,6 +603,17 @@ func inferExactBehavior(method, rawPath string) string {
 	default:
 		return "retrieve"
 	}
+}
+
+func operationBehavior(semantic OperationIntent) string {
+	if strings.TrimSpace(semantic.Path) != "" {
+		method := strings.ToUpper(strings.TrimSpace(semantic.Method))
+		if method == "" {
+			method, _ = operationMethodAndAction(normalizeSemanticKey(semantic.Behavior))
+		}
+		return inferExactBehavior(method, semantic.Path)
+	}
+	return normalizeSemanticKey(semantic.Behavior)
 }
 
 func weaknessFor(behavior string) string {
@@ -626,13 +633,18 @@ func weaknessFor(behavior string) string {
 	}
 }
 
-func isExportSegment(value string) bool {
-	switch normalizeSemanticKey(value) {
-	case "export", "exports", "download", "downloads", "csv":
-		return true
-	default:
-		return false
+func isExportPath(rawPath string) bool {
+	for _, segment := range strings.Split(strings.Trim(rawPath, "/"), "/") {
+		value := normalizeSemanticKey(segment)
+		switch value {
+		case "export", "exports", "download", "downloads", "csv":
+			return true
+		}
+		if strings.HasPrefix(value, "export_") || strings.HasPrefix(value, "download_") || strings.HasSuffix(value, "_csv") {
+			return true
+		}
 	}
+	return false
 }
 
 func isActionSegment(value string) bool {

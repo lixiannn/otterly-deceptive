@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/lixiannn/otterly-deceptive/internal/config"
+	"github.com/lixiannn/otterly-deceptive/internal/discovery"
 	"github.com/lixiannn/otterly-deceptive/internal/model"
 	"github.com/lixiannn/otterly-deceptive/internal/routes"
 	jsonschema "github.com/lixiannn/otterly-deceptive/internal/schema"
@@ -194,9 +195,6 @@ func Validate(plan model.Plan, spec model.Spec, cfg config.Service) Report {
 		if !validAction(operation.Action) {
 			report.add(path+".action", "unsupported action %q", operation.Action)
 		}
-		if requiresPathParameter(operation.Action) && !templateHasParameter(template) {
-			report.add(path+".path", "%s operations require a path parameter; use list for a collection route", operation.Action)
-		}
 		validateWeakness(&report, path, operation)
 		if operation.Resource != "" {
 			if _, exists := resources[operation.Resource]; !exists {
@@ -286,10 +284,6 @@ func Validate(plan model.Plan, spec model.Spec, cfg config.Service) Report {
 			report.add(path+".rationale", "%v", err)
 		}
 	}
-	for i, operation := range plan.Operations {
-		validateOperationLinks(&report, fmt.Sprintf("operations[%d]", i), operation, operations)
-	}
-
 	for i, left := range plan.Operations {
 		if left.Kind != "decoy" {
 			continue
@@ -334,48 +328,13 @@ func Validate(plan model.Plan, spec model.Spec, cfg config.Service) Report {
 			}
 		}
 	}
+	if len(spec.Raw) > 0 {
+		if _, err := discovery.Build(spec, plan); err != nil {
+			report.add("discovery", "%v", err)
+		}
+	}
 	annotateFindingComponents(&report, plan)
 	return finalizeReport(report)
-}
-
-func validateOperationLinks(report *Report, path string, operation model.Operation, operations map[string]model.Operation) {
-	if len(operation.FollowUps) == 0 {
-		return
-	}
-	if operation.Kind != "decoy" {
-		report.add(path+".follow_ups", "follow-up links are only valid on extension operations")
-		return
-	}
-	if len(operation.FollowUps) > 4 {
-		report.add(path+".follow_ups", "follow-up links exceed the limit of 4")
-	}
-	seenRelations := map[string]bool{}
-	for index, link := range operation.FollowUps {
-		itemPath := fmt.Sprintf("%s.follow_ups[%d]", path, index)
-		if !identifier.MatchString(link.Relation) {
-			report.add(itemPath+".relation", "follow-up relation must be a snake_case identifier")
-		} else if seenRelations[link.Relation] {
-			report.add(itemPath+".relation", "duplicate follow-up relation %q", link.Relation)
-		}
-		if containsClientMarker(link.Relation) {
-			report.addQuality(itemPath+".relation", "client-facing link relation contains internal deception terminology")
-		}
-		seenRelations[link.Relation] = true
-		target, exists := operations[link.OperationID]
-		if !exists {
-			report.add(itemPath+".operation_id", "follow-up target %q does not exist", link.OperationID)
-			continue
-		}
-		if target.ID == operation.ID {
-			report.add(itemPath+".operation_id", "follow-up link cannot target its own operation")
-		}
-		if target.Kind != "decoy" {
-			report.add(itemPath+".operation_id", "follow-up target %q must be an extension operation", link.OperationID)
-		}
-		if operation.Resource != "" && target.Resource != operation.Resource {
-			report.add(itemPath+".operation_id", "follow-up target %q must use the same resource", link.OperationID)
-		}
-	}
 }
 
 func annotateFindingComponents(report *Report, plan model.Plan) {
@@ -893,24 +852,6 @@ func requiresResource(action string) bool {
 	default:
 		return true
 	}
-}
-
-func requiresPathParameter(action string) bool {
-	switch action {
-	case "get", "update", "action", "delete":
-		return true
-	default:
-		return false
-	}
-}
-
-func templateHasParameter(template routes.Template) bool {
-	for _, segment := range template {
-		if segment.Parameter {
-			return true
-		}
-	}
-	return false
 }
 
 func inferredBodyMode(action string) string {

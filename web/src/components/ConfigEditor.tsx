@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, ApiError } from "../api";
 import type { Json, Workspace } from "../types";
-import { defaultServiceConfig } from "../utils";
+import { plannerConfigOrDefault, defaultServiceConfig, normalizePlannerConfig } from "../utils";
 
 type Section = "runtime" | "detection";
 
@@ -230,31 +230,18 @@ export function ConfigEditor({ workspace, section, onSaved, notify }: Props) {
   );
 }
 
-const defaultPlanner = {
-  provider: "openai-compatible",
-  base_url: "https://api.openai.com/v1",
-  model: "gpt-4.1",
-  api_key_env: "OTTERLY_PLANNER_API_KEY",
-  headers_env: {},
-  response_format: "json_schema",
-  max_output_tokens: 100000,
-  timeout: "10m",
-  max_retries: 2,
-  complexity: "coherent",
-};
-
 export function PlannerEditor({ workspace, onSaved, notify }: Omit<Props, "section">) {
-  const source = workspace.planner_config || defaultPlanner;
+  const source = plannerConfigOrDefault(workspace.planner_config);
   const sourceKey = JSON.stringify(source);
   const [config, setConfig] = useState<Json>(source as Json);
   const [saving, setSaving] = useState(false);
-  useEffect(() => { setConfig((workspace.planner_config || defaultPlanner) as Json); }, [workspace.id, sourceKey]);
+  useEffect(() => { setConfig(plannerConfigOrDefault(workspace.planner_config) as Json); }, [workspace.id, sourceKey]);
   const update = (key: string, next: unknown) => setConfig({ ...config, [key]: next });
 
   const save = async () => {
     setSaving(true);
     try {
-      const updated = await api.savePlannerConfig(workspace.id, workspace.revision, config);
+      const updated = await api.savePlannerConfig(workspace.id, workspace.revision, normalizePlannerConfig(config));
       onSaved(updated);
       notify("BYO model configuration validated and saved.", "success");
     } catch (error) {

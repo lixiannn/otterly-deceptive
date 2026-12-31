@@ -3,7 +3,7 @@ import { api, ApiError } from "../api";
 import { Button, ErrorState, Field, LoadingState, PageHeader } from "../components/ui";
 import { useRouter } from "../router";
 import { draftKey, useStore } from "../state";
-import { dashboardSourceFromName, dashboardTelemetryPaths, defaultPlannerConfig, defaultServiceConfig } from "../utils";
+import { dashboardSourceFromName, dashboardTelemetryPaths, defaultPlannerConfig, defaultServiceConfig, normalizePlannerConfig, plannerConfigOrDefault } from "../utils";
 
 const steps = ["Application details", "OpenAPI contract", "Model configuration", "Generate plan"];
 
@@ -19,6 +19,10 @@ export function OnboardingView() {
   const step = Math.max(1, Math.min(4, Number(params.get("step") || 1)));
   const workspace = workspaceId ? store.workspaces[workspaceId] : undefined;
   const { name, origin } = store.onboardingDraft;
+  const workspaceOrigin = workspace && typeof workspace.service_config?.origin === "string" ? workspace.service_config.origin : "";
+  const [workspaceOriginEdit, setWorkspaceOriginEdit] = useState<{ id: string; value: string } | null>(null);
+  const applicationName = workspace ? workspace.name : name;
+  const applicationOrigin = workspace ? (workspaceOriginEdit?.id === workspace.id ? workspaceOriginEdit.value : workspaceOrigin) : origin;
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -31,10 +35,11 @@ export function OnboardingView() {
 
   useEffect(() => {
     if (plannerDraft) setPlanner(plannerDraft);
-    else if (workspace?.planner_config) setPlanner(workspace.planner_config);
+    else if (workspace) setPlanner(plannerConfigOrDefault(workspace.planner_config));
   }, [workspace?.planner_config, plannerDraft]);
 
   const go = (nextStep: number, id = workspaceId) => {
+    setLocalError("");
     const query = new URLSearchParams({ step: String(nextStep) });
     if (id) query.set("workspace", id);
     router.navigate(`/applications/new?${query}`);
@@ -76,12 +81,33 @@ export function OnboardingView() {
     finally { setBusy(false); }
   };
 
+  const continueFromDetails = async () => {
+    if (!workspace) {
+      await create();
+      return;
+    }
+    setBusy(true);
+    setLocalError("");
+    try {
+      const nextOrigin = applicationOrigin.trim();
+      const currentConfig = workspace.service_config || defaultServiceConfig();
+      if (nextOrigin !== String(currentConfig.origin || "")) {
+        const updated = await api.saveServiceConfig(workspace.id, workspace.revision, { ...currentConfig, origin: nextOrigin });
+        store.updateWorkspace(updated);
+      }
+      store.clearOnboardingDraft();
+      go(2);
+    } catch (error) {
+      setLocalError(errorMessage(error));
+    } finally { setBusy(false); }
+  };
+
   const savePlanner = async () => {
     if (!workspace) return;
     setBusy(true);
     setLocalError("");
     try {
-      const updated = await api.savePlannerConfig(workspace.id, workspace.revision, planner);
+      const updated = await api.savePlannerConfig(workspace.id, workspace.revision, normalizePlannerConfig(planner));
       store.updateWorkspace(updated);
       store.clearDraft(draftKey("planner", workspace.id));
       go(4);
@@ -111,20 +137,20 @@ export function OnboardingView() {
           <div className="form-section">
             <div><h2>Application details</h2><p>Origins must be absolute HTTP or HTTPS URLs. Runtime listener and containment settings remain at their reviewed defaults until configured in Settings.</p></div>
             <div className="form-grid two">
-              <Field label="Application name"><input autoFocus value={name} maxLength={80} onChange={(event) => store.setOnboardingDraft({ name: event.target.value })} placeholder="Customer orders API" /></Field>
-              <Field label="Origin URL" hint="The genuine upstream that the runtime proxy forwards to."><input value={origin} onChange={(event) => store.setOnboardingDraft({ origin: event.target.value })} placeholder="https://api.your-application.com" /></Field>
+              <Field label="Application name"><input autoFocus value={applicationName} maxLength={80} readOnly={Boolean(workspace)} onChange={(event) => store.setOnboardingDraft({ name: event.target.value })} placeholder="Customer orders API" /></Field>
+              <Field label="Origin URL" hint="The genuine upstream that the runtime proxy forwards to."><input value={applicationOrigin} onChange={(event) => { if (workspace) setWorkspaceOriginEdit({ id: workspace.id, value: event.target.value }); else store.setOnboardingDraft({ origin: event.target.value }); }} placeholder="https://api.your-application.com" /></Field>
             </div>
             {localError && <div className="inline-alert error" role="alert">{localError}</div>}
-            <div className="form-actions"><Button tone="primary" disabled={busy || !name.trim() || origin === "https://"} onClick={() => { void create(); }}>{busy ? "Creating…" : "Create and continue"}</Button></div>
+            <div className="form-actions"><Button tone="primary" disabled={busy || !applicationName.trim() || !applicationOrigin.trim() || applicationOrigin === "https://"} onClick={() => { void continueFromDetails(); }}>{busy ? "Saving…" : workspace ? "Continue" : "Create and continue"}</Button></div>
           </div>
         )}
         {step === 2 && (workspace ? (
           <div className="form-section">
             <div><h2>OpenAPI contract</h2><p>The contract defines the genuine operation surface. Uploading a replacement invalidates validation for the current draft.</p></div>
             {workspace.openapi && <div className="summary-strip"><span><small>Current contract</small><strong>{workspace.openapi.title}</strong></span><span><small>Operations</small><strong>{workspace.openapi.operation_count}</strong></span><span><small>Version</small><strong>{workspace.openapi.version}</strong></span></div>}
-            <label className="file-input"><input type="file" accept=".yaml,.yml,.json,application/json,application/yaml" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /><span>{file ? file.name : "Choose an OpenAPI JSON or YAML file"}</span></label>
+            <label className="file-input"><input type="file" accept=".yaml,.yml,.json,application/json,application/yaml" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /><span>{file ? file.name : workspace.openapi ? `Current contract: ${workspace.openapi.filename || workspace.openapi.title} — choose a replacement` : "Choose an OpenAPI JSON or YAML file"}</span></label>
             {localError && <div className="inline-alert error" role="alert">{localError}</div>}
-            <div className="form-actions"><Button onClick={() => go(1)}>Back</Button><Button tone="primary" disabled={!file || busy} onClick={() => { void upload(); }}>{busy ? "Uploading…" : "Upload and continue"}</Button></div>
+            <div className="form-actions"><Button onClick={() => go(1)}>Back</Button><Button tone="primary" disabled={(!file && !workspace.openapi) || busy} onClick={() => { if (file) void upload(); else go(3); }}>{busy ? "Uploading…" : file ? "Upload and continue" : "Continue with current contract"}</Button></div>
           </div>
         ) : <LoadingState />)}
         {step === 3 && workspace && (
